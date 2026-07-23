@@ -2,6 +2,7 @@ export function formatTime(value: string): string {
   return new Intl.DateTimeFormat('ko-KR', {
     hour: '2-digit',
     minute: '2-digit',
+    timeZone: 'Asia/Seoul',
   }).format(new Date(value));
 }
 
@@ -10,6 +11,7 @@ export function formatDate(value: string): string {
     month: 'long',
     day: 'numeric',
     weekday: 'short',
+    timeZone: 'Asia/Seoul',
   }).format(new Date(value));
 }
 

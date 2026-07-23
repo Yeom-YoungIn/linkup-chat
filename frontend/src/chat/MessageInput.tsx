@@ -18,6 +18,7 @@ export function MessageInput({
   const [sending, setSending] = useState(false);
   const typingTimerRef = useRef<number | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const composingRef = useRef(false);
   const canSend = draft.trim().length > 0 && !disabled && !sending;
 
   useEffect(() => {
@@ -55,6 +56,9 @@ export function MessageInput({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (composingRef.current || event.nativeEvent.isComposing || event.keyCode === 229) {
+      return;
+    }
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
       void submit();
@@ -82,6 +86,12 @@ export function MessageInput({
             disabled={disabled}
             onChange={(event) => handleTyping(event.target.value)}
             onKeyDown={handleKeyDown}
+            onCompositionStart={() => {
+              composingRef.current = true;
+            }}
+            onCompositionEnd={() => {
+              composingRef.current = false;
+            }}
           />
         </label>
         <Button type="submit" className="aspect-square px-0" disabled={!canSend} loading={sending} aria-label="메시지 보내기" title="메시지 보내기">
