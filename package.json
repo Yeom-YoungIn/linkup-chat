@@ -1,0 +1,31 @@
+{
+  "name": "linkup",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend",
+    "shared"
+  ],
+  "scripts": {
+    "build": "npm run build -w @linkup/shared && npm run build -w @linkup/backend && npm run build -w @linkup/frontend",
+    "dev:backend": "npm run start:dev -w @linkup/backend",
+    "dev:frontend": "npm run dev -w @linkup/frontend",
+    "lint": "npm run lint -w @linkup/shared && npm run lint -w @linkup/backend && npm run lint -w @linkup/frontend",
+    "test": "npm run test -w @linkup/shared && npm run test -w @linkup/backend && npm run test -w @linkup/frontend",
+    "typecheck": "npm run typecheck -w @linkup/shared && npm run typecheck -w @linkup/backend && npm run typecheck -w @linkup/frontend"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.7.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.3",
+    "globals": "^17.7.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.65.0",
+    "vitest": "^4.1.10"
+  }
+}
