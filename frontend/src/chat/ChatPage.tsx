@@ -47,7 +47,7 @@ export function ChatPage() {
 
   const socket = useChatSocket(selectedRoomId, user, token);
 
-  const selectedRoom = roomsQuery.data?.find((room) => room.id === selectedRoomId) ?? null;
+  const selectedRoom = roomsQuery.data?.find((room) => room.id === selectedRoomId && room.joined) ?? null;
   const filteredRooms = useMemo(() => {
     const rooms = roomsQuery.data ?? [];
     const query = search.trim().toLowerCase();
@@ -108,7 +108,9 @@ export function ChatPage() {
       return roomId;
     },
     onSuccess: (roomId) => {
-      queryClient.setQueryData<ChatRoom[]>(roomsKey, (rooms = []) => rooms.filter((room) => room.id !== roomId));
+      queryClient.setQueryData<ChatRoom[]>(roomsKey, (rooms = []) =>
+        rooms.map((room) => (room.id === roomId ? { ...room, joined: false } : room)),
+      );
       clearLastRoomId();
       pushToast('success', '채팅방을 나갔습니다.');
       void navigate('/chat');
@@ -297,39 +299,51 @@ function RoomList({
   }
 
   if (rooms.length === 0) {
-    return <EmptyState title="아직 참여한 채팅방이 없습니다." description="새 방을 만들면 목록에 표시됩니다." />;
+    return <EmptyState title="아직 채팅방이 없습니다." description="새 방을 만들면 목록에 표시됩니다." />;
   }
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-3">
-      {rooms.map((room) => (
-        <Link
-          key={room.id}
-          to={`/chat/${room.id}`}
-          className={`mb-2 flex min-h-16 items-center justify-between gap-3 rounded-lg px-3 py-3 text-left hover:bg-surface-secondary ${
-            selectedRoomId === room.id ? 'bg-primary-soft' : ''
-          }`}
-        >
+      {rooms.map((room) => {
+        const content = (
+          <>
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold text-text-primary">{room.name}</span>
-            <span className="mt-1 block text-xs text-text-secondary">참여 중</span>
+            <span className="mt-1 block text-xs text-text-secondary">{room.joined ? '참여 중' : '참여 가능'}</span>
           </span>
-          {selectedRoomId === room.id ? (
+          {room.joined && selectedRoomId === room.id ? (
             <StatusBadge status="CONNECTED" />
-          ) : (
+          ) : !room.joined ? (
             <button
               type="button"
-              className="rounded-md border border-border px-2 py-1 text-xs text-text-secondary"
+              className="rounded-md border border-primary px-2 py-1 text-xs font-medium text-primary hover:bg-primary-soft"
               onClick={(event) => {
                 event.preventDefault();
                 onJoin(room.id);
               }}
             >
-              입장
+              참여하기
             </button>
-          )}
-        </Link>
-      ))}
+          ) : null}
+          </>
+        );
+
+        return room.joined ? (
+          <Link
+            key={room.id}
+            to={`/chat/${room.id}`}
+            className={`mb-2 flex min-h-16 items-center justify-between gap-3 rounded-lg px-3 py-3 text-left hover:bg-surface-secondary ${
+              selectedRoomId === room.id ? 'bg-primary-soft' : ''
+            }`}
+          >
+            {content}
+          </Link>
+        ) : (
+          <div key={room.id} className="mb-2 flex min-h-16 items-center justify-between gap-3 rounded-lg px-3 py-3 text-left hover:bg-surface-secondary">
+            {content}
+          </div>
+        );
+      })}
     </div>
   );
 }

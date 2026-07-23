@@ -43,15 +43,16 @@ export class ChatService {
       return savedRoom;
     });
 
-    return room;
+    return { ...room, joined: true };
   }
 
   async listRooms(user: AuthUser) {
-    return this.rooms
-      .createQueryBuilder('room')
-      .innerJoin('room.members', 'member', 'member.userId = :userId', { userId: user.id })
-      .orderBy('room.createdAt', 'DESC')
-      .getMany();
+    const [rooms, memberships] = await Promise.all([
+      this.rooms.find({ order: { createdAt: 'DESC' } }),
+      this.members.find({ where: { userId: user.id } }),
+    ]);
+    const joinedRoomIds = new Set(memberships.map((membership) => membership.roomId));
+    return rooms.map((room) => ({ ...room, joined: joinedRoomIds.has(room.id) }));
   }
 
   async joinRoom(roomId: number, user: AuthUser) {
@@ -65,7 +66,7 @@ export class ChatService {
         .orIgnore()
         .execute();
     }
-    return room;
+    return { ...room, joined: true };
   }
 
   async leaveRoom(roomId: number, user: AuthUser) {

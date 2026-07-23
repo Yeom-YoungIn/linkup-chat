@@ -29,6 +29,24 @@ const makeMessage = (id: number, clientMessageId: string): ChatMessage => {
 };
 
 describe('ChatService', () => {
+  it('lists every room with the current user membership state', async () => {
+    const rooms = [
+      { id: 2, name: 'open', createdAt: new Date() },
+      { id: 1, name: 'joined', createdAt: new Date() },
+    ];
+    const service = new ChatService(
+      {} as never,
+      { find: resolved(rooms) } as never,
+      { find: resolved([{ roomId: 1, userId: sender.id }]) } as never,
+      {} as never,
+    );
+
+    await expect(service.listRooms(sender)).resolves.toEqual([
+      { ...rooms[0], joined: false },
+      { ...rooms[1], joined: true },
+    ]);
+  });
+
   it('returns a duplicated ACK shape when sender/clientMessageId already exists', async () => {
     const existing = makeMessage(11, '11111111-1111-4111-8111-111111111111');
     const service = new ChatService(

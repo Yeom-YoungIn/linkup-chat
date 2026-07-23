@@ -16,7 +16,7 @@ export interface ChatRoom {
   id: number;
   name: string;
   createdAt: string;
-  joinedAt?: string;
+  joined: boolean;
 }
 
 export interface LocalMessage extends ChatMessageResponse {
